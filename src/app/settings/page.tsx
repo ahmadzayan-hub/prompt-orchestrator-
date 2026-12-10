@@ -1,19 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useI18n, useT } from "@/lib/i18n/I18nProvider";
 import ThemeToggle from "@/components/ThemeToggle";
 import ShareApp from "@/components/ShareApp";
-import {
-  listFor,
-  loadPreferred,
-  savePreferred,
-  type VoiceLocale
-} from "@/lib/voice-locales";
+import { hardNavigate } from "@/lib/client-store";
+import { listFor, savePreferred } from "@/lib/voice-locales";
+import { usePreferredVoice, useSmartSubmit } from "@/lib/voice-preferences";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
-const SMART_SUBMIT_KEY = "po_smart_submit_v1";
 const TOUR_KEY = "po_onboarding_v1";
 
 export const dynamic = "force-dynamic";
@@ -30,35 +25,25 @@ export default function SettingsPage() {
   const t = useT();
   const { locale } = useI18n();
 
-  const [voice, setVoice] = useState<VoiceLocale | null>(null);
-  const [smartSubmit, setSmartSubmit] = useState(false);
-
-  useEffect(() => {
-    setVoice(loadPreferred(locale));
-    try {
-      setSmartSubmit(window.localStorage.getItem(SMART_SUBMIT_KEY) === "1");
-    } catch { /* ignore */ }
-  }, [locale]);
+  // Browser-only preferences: null/off on the server and during hydration.
+  const voice = usePreferredVoice(locale);
+  const [smartSubmit, setSmartSubmit] = useSmartSubmit();
 
   function setVoiceLocale(code: string) {
     const list = listFor(locale);
     const v = list.find((x) => x.code === code);
     if (!v) return;
-    setVoice(v);
     savePreferred(locale, v);
   }
 
   function toggleSmartSubmit() {
-    const next = !smartSubmit;
-    setSmartSubmit(next);
-    try { window.localStorage.setItem(SMART_SUBMIT_KEY, next ? "1" : "0"); } catch { /* ignore */ }
+    setSmartSubmit(!smartSubmit);
   }
 
   function replayTour() {
     try { window.localStorage.removeItem(TOUR_KEY); } catch { /* ignore */ }
     // Intentional full navigation so the tour restarts on a fresh workspace load.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/workspace";
+    hardNavigate("/workspace");
   }
 
   const voiceList = listFor(locale);

@@ -4,6 +4,18 @@
 
 Security update. No product behaviour changes.
 
+- Lint: the two React Compiler rules switched off during the Next 16 upgrade
+  (`react-hooks/set-state-in-effect`, `react-hooks/immutability`) are enabled
+  again. Browser-only reads (localStorage, the URL, `matchMedia`, the locale
+  cookie, speech-recognition support) now use `useSyncExternalStore` through
+  `src/lib/client-store.ts`, so the server and the first client render agree
+  without a setState-in-effect pass. Converted: TrialBanner, OnboardingTour,
+  ShareApp, ThemeToggle, I18nProvider, the login invalid-link notice, the
+  settings page, and VoiceInput (voice dialect, smart submit, support check).
+  The three hard navigations to `/workspace` use `hardNavigate()`, which keeps
+  them full page loads. One documented exception remains in `Workspace.tsx`:
+  a one-shot seed of editable state that also consumes the sessionStorage
+  handoff.
 - Next.js 15.5.29 to 16.4.6 with React 19. Next 16 bundles a patched postcss
   (8.5.23), which closes the last high advisory; the production audit now
   reports 0 vulnerabilities. Next 15 bundled postcss 8.4.31 and could not be

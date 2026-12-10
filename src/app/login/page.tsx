@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useLocationSearch } from "@/lib/client-store";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { useT, useI18n } from "@/lib/i18n/I18nProvider";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -28,16 +29,17 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("error") === "invalid_link") {
-      setError(t("login.invalid_link"));
-    }
-  }, [t]);
+  // The "invalid link" notice comes from the URL (empty on the server and during
+  // hydration). Submitting the form clears it, as it cleared the old error state.
+  const invalidLink = new URLSearchParams(useLocationSearch()).get("error") === "invalid_link";
+  const [linkNoticeCleared, setLinkNoticeCleared] = useState(false);
+  const shownError = error ?? (invalidLink && !linkNoticeCleared ? t("login.invalid_link") : null);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
     setError(null);
+    setLinkNoticeCleared(true);
     setBusy(true);
     try {
       const sb = getBrowserSupabase();
@@ -107,8 +109,8 @@ export default function LoginPage() {
           {busy ? "…" : t("login.btn.send")}
         </button>
         {sent && <p className="text-sm text-emerald-600 dark:text-emerald-400">{t("login.sent")}</p>}
-        {error && (
-          <p className="text-sm text-rose-600 dark:text-rose-400" role="alert">{error}</p>
+        {shownError && (
+          <p className="text-sm text-rose-600 dark:text-rose-400" role="alert">{shownError}</p>
         )}
       </form>
       <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">

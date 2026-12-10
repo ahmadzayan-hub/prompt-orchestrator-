@@ -1,5 +1,6 @@
 "use client";
 
+import { hardNavigate } from "@/lib/client-store";
 import { useT } from "@/lib/i18n/I18nProvider";
 import HeroIllustration from "@/components/HeroIllustration";
 import { PenIcon, ChatIcon, SparkleIcon } from "@/components/StepIcons";
@@ -105,8 +106,7 @@ function ExamplesSection() {
       sessionStorage.setItem("po_starter", JSON.stringify({ text, model }));
     }
     // Intentional full navigation: the starter text is handed over via sessionStorage.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/workspace";
+    hardNavigate("/workspace");
   }
 
   // Solid bases in dark mode (slate-800/900 with coloured borders) so body
